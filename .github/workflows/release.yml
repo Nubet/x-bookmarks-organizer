@@ -102,8 +102,7 @@ jobs:
             npx extension build \
               --browser "$browser" \
               --zip \
-              --zip-filename "x-bookmarks-organizer-${RELEASE_TAG}-${browser}.zip" \
-              --silent
+              --zip-filename "x-bookmarks-organizer-${RELEASE_TAG}-${browser}.zip"
             cp "dist/$browser/x-bookmarks-organizer-${RELEASE_TAG}-${browser}.zip" release-assets/
           done
 

@@ -16,7 +16,7 @@
     "@types/chrome": "^0.0.287",
     "@types/react": "^18.2.64",
     "@types/react-dom": "^18.2.21",
-    "extension": "^4.1.25",
+    "extension": "4.1.25",
     "oxlint": "1.83.0",
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2",
