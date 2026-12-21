@@ -491,7 +491,7 @@ function removeBookmarkFromLibrary(tweetId: string) {
 }
 
 function findPrimaryColumn() {
-  return document.querySelector<HTMLElement>('[data-testid="primaryColumn"]')
+  return document.querySelector<HTMLElement>('[data-testid="primaryColumn"], main')
 }
 
 function findRouteObservationTarget() {
@@ -502,8 +502,8 @@ function hasRouteRelevantMutation(mutations: MutationRecord[]) {
   return mutations.some((mutation) =>
     (mutation.type === 'attributes'
       ? mutation.target instanceof Element && (
-        mutation.target.matches('[data-testid="primaryColumn"]')
-        || mutation.target.closest('[data-testid="primaryColumn"]') !== null
+        mutation.target.matches('[data-testid="primaryColumn"], main')
+        || mutation.target.closest('[data-testid="primaryColumn"], main') !== null
       )
       : [...mutation.addedNodes, ...mutation.removedNodes].some((node) => {
           if (!(node instanceof Element)) return false
@@ -511,8 +511,8 @@ function hasRouteRelevantMutation(mutations: MutationRecord[]) {
             || node.id === REENABLE_ID
             || node.querySelector(`#${ROOT_ID}`) !== null
             || node.querySelector(`#${REENABLE_ID}`) !== null
-            || node.matches('[data-testid="primaryColumn"]')
-            || node.querySelector('[data-testid="primaryColumn"]') !== null
+            || node.matches('[data-testid="primaryColumn"], main')
+            || node.querySelector('[data-testid="primaryColumn"], main') !== null
       }))
   )
 }

@@ -2,12 +2,14 @@
   "$schema": "https://json.schemastore.org/chrome-manifest.json",
   "chromium:manifest_version": 3,
   "firefox:manifest_version": 2,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "firefox:browser_specific_settings": {
     "gecko": {
       "id": "x-bookmarks-organizer@norbertfila.com",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   },
@@ -44,24 +46,43 @@
   },
   "background": {
     "chromium:service_worker": "background.ts",
-    "firefox:scripts": ["background.ts"]
+    "firefox:scripts": [
+      "background.ts"
+    ]
   },
-  "permissions": ["alarms"],
+  "permissions": [
+    "alarms"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://x.com/*", "https://twitter.com/*"],
-      "js": ["content/early-interceptor.ts"],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "content/early-interceptor.ts"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://x.com/*", "https://twitter.com/*"],
-      "js": ["content/scripts.tsx"]
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "content/scripts.tsx"
+      ]
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["page/page-script.js"],
-      "matches": ["https://x.com/*", "https://twitter.com/*"]
+      "resources": [
+        "page/page-script.js"
+      ],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ]
     }
   ]
 }

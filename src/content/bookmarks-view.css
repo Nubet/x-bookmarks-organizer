@@ -90,7 +90,8 @@ body[data-bookmarks-organizer-wide="true"] main[role="main"] > div {
   max-width: 1300px !important;
 }
 
-body[data-bookmarks-organizer-wide="true"] [data-testid="primaryColumn"] {
+body[data-bookmarks-organizer-wide="true"] [data-testid="primaryColumn"],
+body[data-bookmarks-organizer-wide="true"] main {
   width: 100% !important;
   max-width: none !important;
   flex-basis: 100% !important;
