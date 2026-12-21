@@ -96,12 +96,14 @@ jobs:
         run: |
           set -eu
           npm run build:page
+          mkdir -p release-assets
           for browser in chrome edge firefox; do
             npx extension build \
               --browser "$browser" \
               --zip \
               --zip-filename "x-bookmarks-organizer-${RELEASE_TAG}-${browser}.zip" \
               --silent
+            cp "dist/$browser/x-bookmarks-organizer-${RELEASE_TAG}-${browser}.zip" release-assets/
           done
 
       - name: Commit version and create tag
@@ -123,9 +125,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >-
           gh release create "$RELEASE_TAG"
-          dist/chrome/*.zip
-          dist/edge/*.zip
-          dist/firefox/*.zip
+          release-assets/*.zip
           --repo "${GITHUB_REPOSITORY}"
           --title "$RELEASE_TAG"
           --generate-notes
