@@ -209,7 +209,7 @@ async function runSync(tabId?: number, expectedAccountId?: string) {
   })
 }
 
-function queryTabs(queryInfo: chrome.tabs.QueryInfo) {
+function queryTabs(queryInfo: Parameters<typeof chrome.tabs.query>[0]) {
   return new Promise<chrome.tabs.Tab[]>((resolve, reject) => {
     chrome.tabs.query(queryInfo, (tabs) => {
       const error = chrome.runtime.lastError
