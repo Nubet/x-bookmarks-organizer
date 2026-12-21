@@ -18,6 +18,8 @@ jobs:
   release:
     name: Build and release extension
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release-tag.outputs.tag }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -120,6 +122,10 @@ jobs:
           git tag -a "$RELEASE_TAG" -m "Release $RELEASE_TAG"
           git push origin "$RELEASE_TAG"
 
+      - name: Export release tag
+        id: release-tag
+        run: echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -130,3 +136,50 @@ jobs:
           --title "$RELEASE_TAG"
           --generate-notes
           --verify-tag
+
+
+  firefox-amo:
+    name: Submit Firefox update to AMO
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out release tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Prepare extension and reviewer source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          set -eu
+          gh release download "$RELEASE_TAG" \
+            --pattern "x-bookmarks-organizer-${RELEASE_TAG}-firefox.zip" \
+            --output "$RUNNER_TEMP/firefox.zip"
+          unzip -q "$RUNNER_TEMP/firefox.zip" -d "$RUNNER_TEMP/firefox"
+          git archive --format=zip -o "$RUNNER_TEMP/firefox-source.zip" HEAD
+
+      - name: Submit listed update
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+        run: |
+          set -eu
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::error::Configure FIREFOX_JWT_ISSUER and FIREFOX_JWT_SECRET repository secrets."
+            exit 1
+          fi
+          npx --yes web-ext@10.9.0 sign --channel listed \
+            --source-dir "$RUNNER_TEMP/firefox" \
+            --upload-source-code "$RUNNER_TEMP/firefox-source.zip" \
+            --approval-timeout 0
